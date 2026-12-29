@@ -19,7 +19,6 @@ from urllib.parse import quote, urlencode
 
 from resilient import SimpleClient
 
-
 logger = logging.getLogger(__name__)
 
 
