@@ -65,12 +65,18 @@ class ResilientConnector(BaseConnector):
 
     def get_resilient_client(self):
         config = self.get_config()
-        client_kwargs = {"org_name": config["org_id"], "base_url": config["base_url"], "verify": config.get("verify", True)}
+        client_kwargs = {
+            "org_name": config["org_id"],
+            "base_url": config["base_url"],
+            "verify": config.get("verify", True),
+        }
         if config.get("user") is not None and config.get("password") is not None:
             client_kwargs.update({"username": config["user"], "password": config["password"]})
             self.log_to_both("Will authenticate with username and password.")
         elif config.get("api_key_id") is not None and config.get("api_key_secret") is not None:
-            client_kwargs.update({"api_key_id": config["api_key_id"], "api_key_secret": config["api_key_secret"]})
+            client_kwargs.update(
+                {"api_key_id": config["api_key_id"], "api_key_secret": config["api_key_secret"]}
+            )
             self.log_to_both("Will authenticate with API Key.")
         else:
             raise ValueError("No credentials (email & password) or API Key (ID & Secret) provided.")
@@ -99,7 +105,9 @@ class ResilientConnector(BaseConnector):
         self.log_to_both(f"In action handler for: {action_id}")
 
         client = self.get_resilient_client().simple_client
-        call = "/incidents?want_full_data={}&want_tasks={}".format(param.get("want_full_data", True), param.get("want_tasks", False))
+        call = "/incidents?want_full_data={}&want_tasks={}".format(
+            param.get("want_full_data", True), param.get("want_tasks", False)
+        )
 
         fullincidentdatadto = getsv(param, "fullincidentdatadto")
         if len(fullincidentdatadto) > 1:
@@ -140,7 +148,9 @@ class ResilientConnector(BaseConnector):
         if len(fullincidentdatadto) > 1:
             payload = json.loads(fullincidentdatadto)
             if not isinstance(payload, dict):
-                raise ValueError(f"{action_id} failed. fullincidentdatadto field is not valid json object.")
+                raise ValueError(
+                    f"{action_id} failed. fullincidentdatadto field is not valid json object."
+                )
         else:
             payload = dict()
 
@@ -186,7 +196,10 @@ class ResilientConnector(BaseConnector):
                 {
                     "field_name": "create_date",
                     "method": "gte",
-                    "value": calendar.timegm((datetime.datetime.utcnow() - datetime.timedelta(days=1)).utctimetuple()) * 1000,
+                    "value": calendar.timegm(
+                        (datetime.datetime.utcnow() - datetime.timedelta(days=1)).utctimetuple()
+                    )
+                    * 1000,
                 }
             )
         if param.get("add_condition_closed_in_last_24_hours", False) is True:
@@ -194,7 +207,10 @@ class ResilientConnector(BaseConnector):
                 {
                     "field_name": "end_date",
                     "method": "gte",
-                    "value": calendar.timegm((datetime.datetime.utcnow() - datetime.timedelta(days=1)).utctimetuple()) * 1000,
+                    "value": calendar.timegm(
+                        (datetime.datetime.utcnow() - datetime.timedelta(days=1)).utctimetuple()
+                    )
+                    * 1000,
                 }
             )
 
@@ -218,7 +234,9 @@ class ResilientConnector(BaseConnector):
                     try:
                         value = calendar.timegm(dateutil.parser.parse(value).utctimetuple()) * 1000
                     except Exception as e:
-                        self.log_to_both(f"Warning: {con} condition value is not a datetime as expected: {e}, skipping")
+                        self.log_to_both(
+                            f"Warning: {con} condition value is not a datetime as expected: {e}, skipping"
+                        )
                         continue
 
                 conditions.append({"field_name": name, "method": method, "value": value})
@@ -241,12 +259,16 @@ class ResilientConnector(BaseConnector):
     def _handle_list_artifacts(self, param):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
-        return self.get_resilient_client().list_artifcats_for_incident(incident_id=param["incident_id"])
+        return self.get_resilient_client().list_artifcats_for_incident(
+            incident_id=param["incident_id"]
+        )
 
     def _handle_get_artifact(self, param):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
-        return self.get_resilient_client().get_artifact(incident_id=param["incident_id"], artifact_id=param["artifact_id"])
+        return self.get_resilient_client().get_artifact(
+            incident_id=param["incident_id"], artifact_id=param["artifact_id"]
+        )
 
     def _handle_create_artifact(self, param):
         action_id = self.get_action_identifier()
@@ -260,7 +282,9 @@ class ResilientConnector(BaseConnector):
         if len(incidentartifactdto) > 1:
             payload = json.loads(incidentartifactdto)
             if not isinstance(payload, dict):
-                raise ValueError(f"{action_id} failed. incidentartifactdto field is not valid json.")
+                raise ValueError(
+                    f"{action_id} failed. incidentartifactdto field is not valid json."
+                )
         else:
             payload = dict()
 
@@ -284,7 +308,9 @@ class ResilientConnector(BaseConnector):
                 try:
                     type = int(type)
                 except:
-                    raise ValueError(f"{action_id} failed. Type is not recognized or not an integer")
+                    raise ValueError(
+                        f"{action_id} failed. Type is not recognized or not an integer"
+                    )
             if type > 0:
                 payload["type"] = type
         if "value" not in payload:
@@ -316,16 +342,24 @@ class ResilientConnector(BaseConnector):
         if len(incidentartifactdto) > 1:
             payload = json.loads(incidentartifactdto)
             if not isinstance(payload, dict):
-                raise ValueError(f"{action_id} failed. incidentartifactdto field is not valid json object.")
+                raise ValueError(
+                    f"{action_id} failed. incidentartifactdto field is not valid json object."
+                )
         else:
             payload = dict()
 
         if "type" not in payload:
-            raise ValueError("json payload does not have 'type' key, payload should be result of get_artifact")
+            raise ValueError(
+                "json payload does not have 'type' key, payload should be result of get_artifact"
+            )
         if "value" not in payload:
-            raise ValueError("json payload does not have 'value' key, payload should be result of get_artifact")
+            raise ValueError(
+                "json payload does not have 'value' key, payload should be result of get_artifact"
+            )
         if "description" not in payload:
-            raise ValueError("json payload does not have 'description' key, payload should be result of get_artifact")
+            raise ValueError(
+                "json payload does not have 'description' key, payload should be result of get_artifact"
+            )
 
         self.log_to_both(f"PUT {call}")
         self.log_to_both(f"BODY {payload}")
@@ -336,12 +370,16 @@ class ResilientConnector(BaseConnector):
     def _handle_list_comments(self, param):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
-        return self.get_resilient_client().list_comments_for_incident(incident_id=param["incident_id"])
+        return self.get_resilient_client().list_comments_for_incident(
+            incident_id=param["incident_id"]
+        )
 
     def _handle_get_comment(self, param):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
-        return self.get_resilient_client().get_comment(incident_id=param["incident_id"], comment_id=param["comment_id"])
+        return self.get_resilient_client().get_comment(
+            incident_id=param["incident_id"], comment_id=param["comment_id"]
+        )
 
     def _handle_create_comment(self, param):
         action_id = self.get_action_identifier()
@@ -381,8 +419,12 @@ class ResilientConnector(BaseConnector):
 
         if param.get("handle_format_is_name"):
             client.headers["handle_format"] = "names"
-        incident_id = encode_path_segment(self._handle_py_ver_compat_for_input_str(param["incident_id"]))
-        comment_id = encode_path_segment(self._handle_py_ver_compat_for_input_str(param["comment_id"]))
+        incident_id = encode_path_segment(
+            self._handle_py_ver_compat_for_input_str(param["incident_id"])
+        )
+        comment_id = encode_path_segment(
+            self._handle_py_ver_compat_for_input_str(param["comment_id"])
+        )
         call = f"/incidents/{incident_id}/comments/{comment_id}"
 
         try:
@@ -392,7 +434,9 @@ class ResilientConnector(BaseConnector):
             raise ValueError(f"{action_id} failed. incidentcommentdto field is not valid json.")
 
         if "text" not in payload:
-            raise ValueError("json payload does not have required 'text' key, payload should be result of get comment")
+            raise ValueError(
+                "json payload does not have required 'text' key, payload should be result of get comment"
+            )
 
         self.log_to_both(f"PUT {call}")
         self.log_to_both(f"BODY {payload}")
@@ -411,7 +455,9 @@ class ResilientConnector(BaseConnector):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
         return self.get_resilient_client().get_table(
-            incident_id=param["incident_id"], table_id=param["table_id"], use_handle_format_names=param["handle_format_is_name"]
+            incident_id=param["incident_id"],
+            table_id=param["table_id"],
+            use_handle_format_names=param["handle_format_is_name"],
         )
 
     def _handle_add_table_row(self, param):
@@ -430,7 +476,9 @@ class ResilientConnector(BaseConnector):
                 payload = json.loads(datatablerowdatadto)
                 assert isinstance(payload, dict)
             except Exception:
-                raise ValueError(f"{action_id} failed. datatablerowdatadto field is not valid json.")
+                raise ValueError(
+                    f"{action_id} failed. datatablerowdatadto field is not valid json."
+                )
         else:
             payload = dict()
 
@@ -456,7 +504,9 @@ class ResilientConnector(BaseConnector):
 
         if param.get("handle_format_is_name"):
             client.headers["handle_format"] = "names"
-        incident_id = encode_path_segment(self._handle_py_ver_compat_for_input_str(param["incident_id"]))
+        incident_id = encode_path_segment(
+            self._handle_py_ver_compat_for_input_str(param["incident_id"])
+        )
         table_id = encode_path_segment(self._handle_py_ver_compat_for_input_str(param["table_id"]))
         row_id = encode_path_segment(self._handle_py_ver_compat_for_input_str(param["row_id"]))
         call = f"/incidents/{incident_id}/table_data/{table_id}/row_data/{row_id}"
@@ -467,7 +517,9 @@ class ResilientConnector(BaseConnector):
                 payload = json.loads(datatablerowdatadto)
                 assert isinstance(payload, dict)
             except Exception:
-                raise ValueError(f"{action_id} failed. datatablerowdatadto field is not valid json.")
+                raise ValueError(
+                    f"{action_id} failed. datatablerowdatadto field is not valid json."
+                )
         else:
             payload = dict()
 
@@ -499,7 +551,9 @@ class ResilientConnector(BaseConnector):
                 payload = json.loads(datatablerowdatadto)
                 assert isinstance(payload, dict)
             except Exception:
-                raise ValueError(f"{action_id} failed. datatablerowdatadto field is not valid json.")
+                raise ValueError(
+                    f"{action_id} failed. datatablerowdatadto field is not valid json."
+                )
         else:
             raise ValueError(f"{action_id} failed. datatablerowdatadto field is empty string.")
 
@@ -525,7 +579,9 @@ class ResilientConnector(BaseConnector):
         if rowid is None:
             raise ValueError(f"{action_id} failed. Cannot match {key}/{value} key/value.")
 
-        call = f"/incidents/{incident_id}/table_data/{table_id}/row_data/{encode_path_segment(rowid)}"
+        call = (
+            f"/incidents/{incident_id}/table_data/{table_id}/row_data/{encode_path_segment(rowid)}"
+        )
         self.log_to_both(f"PUT {call}")
         self.log_to_both(f"BODY {payload}")
         put_resp = client.put(call, payload)
@@ -612,14 +668,18 @@ class ResilientConnector(BaseConnector):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
         return self.get_resilient_client().get_attachment(
-            incident_id=param["incident_id"], attachment_id=param["attachment_id"], use_handle_format_names=param["handle_format_is_name"]
+            incident_id=param["incident_id"],
+            attachment_id=param["attachment_id"],
+            use_handle_format_names=param["handle_format_is_name"],
         )
 
     def _handle_add_attachment(self, param):
         action_id = self.get_action_identifier()
         self.log_to_both(f"In action handler for: {action_id}")
 
-        success, message, vault_info = vault.vault_info(vault_id=param["vault_id"], container_id=self.get_container_id())
+        success, message, vault_info = vault.vault_info(
+            vault_id=param["vault_id"], container_id=self.get_container_id()
+        )
         self.log_to_both(f"Vault info resp: {success} {message} {vault_info}")
         if not success:
             err = "{} failed. {}: vault_id not valid.".format(action_id, param["vault_id"])
@@ -627,14 +687,18 @@ class ResilientConnector(BaseConnector):
             raise ValueError(err)
         path = vault_info[0]["path"]
         name = vault_info[0]["name"]
-        return self.get_resilient_client().post_attachment(incident_id=param["incident_id"], filepath=path, filename=name)
+        return self.get_resilient_client().post_attachment(
+            incident_id=param["incident_id"], filepath=path, filename=name
+        )
 
     @staticmethod
     def parse_resilient_severity(severity_code: int):
         return RESILIENT_SEVERITY_CODE_MAPPING.get(severity_code, "medium")
 
     @staticmethod
-    def make_container(incident: dict, container_label: str, severity: str, run_automation: bool) -> dict:
+    def make_container(
+        incident: dict, container_label: str, severity: str, run_automation: bool
+    ) -> dict:
         return {
             "name": incident["name"],
             "description": incident["description"],
@@ -694,7 +758,10 @@ class ResilientConnector(BaseConnector):
         assert end_time <= self.now_epoch_ms()
 
         for incident in client.get_incidents_in_timerange_with_paging(
-            start_epoch_timestamp_ms=start_time, end_epoch_timestamp_ms=end_time, max_timespan_in_ms_per_request=max_timespan_ms, mock=use_mock
+            start_epoch_timestamp_ms=start_time,
+            end_epoch_timestamp_ms=end_time,
+            max_timespan_in_ms_per_request=max_timespan_ms,
+            mock=use_mock,
         ):
             # https://docs.splunk.com/Documentation/SOAR/current/PlatformAPI/RESTContainers
             # See POST /rest/container
@@ -706,22 +773,33 @@ class ResilientConnector(BaseConnector):
 
             _, _, container_id = self.save_container(
                 # Force automation to run on container creation if no artifacts.
-                self.make_container(incident, container_label, severity, run_automation=(len(artifacts) == 0))
+                self.make_container(
+                    incident, container_label, severity, run_automation=(len(artifacts) == 0)
+                )
             )
             create_date_epoch = incident["create_date_original"]
-            self.log_to_both(f"New container: {container_id}, incident_id={incident_id}, create_date={create_date_epoch}")
+            self.log_to_both(
+                f"New container: {container_id}, incident_id={incident_id}, create_date={create_date_epoch}"
+            )
             if len(artifacts) > 0:
                 # The save_container and save_artifacts APIs set the run_automation key to 'False' for all except the
                 # last artifact, so as to run the playbook once per container when all the artifacts are ingested.
                 # https://docs.splunk.com/Documentation/Phantom/4.10.7/DevelopApps/AppDevAPIRef#Active_playbooks
-                soar_artifacts = [self.make_artifact(container_id=container_id, artifact=art, severity=severity) for art in artifacts]
+                soar_artifacts = [
+                    self.make_artifact(container_id=container_id, artifact=art, severity=severity)
+                    for art in artifacts
+                ]
                 artifact_save_success, _, artifact_ids = self.save_artifacts(soar_artifacts)
                 if not artifact_save_success:
                     raise RuntimeError(f"""Failed to save artifacts: ids={artifact_ids}
                                            for incident_id={incident_id}, container_id={container_id}""")
-                self.log_to_both(f"Saved artifacts: ids={artifact_ids} for incident_id={incident_id}, container_id={container_id}")
+                self.log_to_both(
+                    f"Saved artifacts: ids={artifact_ids} for incident_id={incident_id}, container_id={container_id}"
+                )
             else:
-                self.log_to_both(f"No artifacts found for incident_id={incident_id}, container_id={container_id}")
+                self.log_to_both(
+                    f"No artifacts found for incident_id={incident_id}, container_id={container_id}"
+                )
 
             self.update_state_end_time(end_time=create_date_epoch)
             if container_count >= max_containers:
@@ -761,7 +839,9 @@ class ResilientConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS)
 
         except (Exception, SystemExit) as e:
-            return action_result.set_status(phantom.APP_ERROR, f"ERROR: {e} -> {traceback.format_exc()}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"ERROR: {e} -> {traceback.format_exc()}"
+            )
 
     def initialize(self):
         # Load the state in initialize, use it to store data

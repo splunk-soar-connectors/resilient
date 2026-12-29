@@ -55,12 +55,19 @@ class ResilientClient:
         return self.simple_client.get(uri)
 
     def list_incidents(self, closed: bool = False):
-        condition = {"field_name": "properties.closed_on", "method": "not_equals" if closed else "equals", "value": None}
+        condition = {
+            "field_name": "properties.closed_on",
+            "method": "not_equals" if closed else "equals",
+            "value": None,
+        }
 
         return self.simple_client.post(
             "/incidents/query",
             params={"return_level": "normal"},
-            payload={"filters": [{"conditions": [condition]}], "sorts": [{"field_name": "create_date", "type": "desc"}]},
+            payload={
+                "filters": [{"conditions": [condition]}],
+                "sorts": [{"field_name": "create_date", "type": "desc"}],
+            },
         )
 
     def list_artifcats_for_incident(self, incident_id: str, mock=False):
@@ -95,24 +102,32 @@ class ResilientClient:
             output[user["id"]] = user
         return output
 
-    def list_attachments_for_incident(self, incident_id: str, use_handle_format_names: bool = False):
+    def list_attachments_for_incident(
+        self, incident_id: str, use_handle_format_names: bool = False
+    ):
         if use_handle_format_names:
             self.simple_client.headers["handle_format"] = "names"
         incident_id = encode_path_segment(incident_id)
         return self.simple_client.get(f"/incidents/{incident_id}/attachments")
 
-    def get_attachment(self, incident_id: str, attachment_id: str, use_handle_format_names: bool = False):
+    def get_attachment(
+        self, incident_id: str, attachment_id: str, use_handle_format_names: bool = False
+    ):
         if use_handle_format_names:
             self.simple_client.headers["handle_format"] = "names"
         incident_id = encode_path_segment(incident_id)
         attachment_id = encode_path_segment(attachment_id)
         return self.simple_client.get(f"/incidents/{incident_id}/attachments/{attachment_id}")
 
-    def post_attachment(self, incident_id: str, filepath: str, filename: str, use_handle_format_names: bool = False):
+    def post_attachment(
+        self, incident_id: str, filepath: str, filename: str, use_handle_format_names: bool = False
+    ):
         if use_handle_format_names:
             self.simple_client.headers["handle_format"] = "names"
         incident_id = encode_path_segment(incident_id)
-        self.simple_client.post_attachment(f"/incidents/{incident_id}/attachments", filepath, filename=filename)
+        self.simple_client.post_attachment(
+            f"/incidents/{incident_id}/attachments", filepath, filename=filename
+        )
 
     def list_tables_for_incident(self, incident_id: str, use_handle_format_names: bool = False):
         if use_handle_format_names:
@@ -155,7 +170,9 @@ class ResilientClient:
             "request_max_retries": 1,
             "max_connection_retries": 1,
         }
-        return SimpleClient(org_name=self.org_name, base_url=self.base_url, verify=self.verify, **kwargs)
+        return SimpleClient(
+            org_name=self.org_name, base_url=self.base_url, verify=self.verify, **kwargs
+        )
 
     def get_client_with_api_key(self):
         timeout_seconds = 10
@@ -172,7 +189,9 @@ class ResilientClient:
     @staticmethod
     def normalize_timestamp(epoch_timestamp_in_ms) -> str:
         """Converts epoch timestamp to human readable timestamp"""
-        return datetime.utcfromtimestamp(epoch_timestamp_in_ms / 1000.0).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return datetime.utcfromtimestamp(epoch_timestamp_in_ms / 1000.0).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
 
     def format_entry_timestamps(self, entry: dict, key_condition: Callable[[str], bool]) -> dict:
         formatted_entry = {}
@@ -208,7 +227,11 @@ class ResilientClient:
         return incident
 
     def get_incidents_in_timerange_with_paging(
-        self, start_epoch_timestamp_ms: int, end_epoch_timestamp_ms: int, max_timespan_in_ms_per_request: int, mock=False
+        self,
+        start_epoch_timestamp_ms: int,
+        end_epoch_timestamp_ms: int,
+        max_timespan_in_ms_per_request: int,
+        mock=False,
     ):
         start = start_epoch_timestamp_ms
         end = start + max_timespan_in_ms_per_request
@@ -233,22 +256,42 @@ class ResilientClient:
             start = end
             end += max_timespan_in_ms_per_request
 
-    def get_incidents_in_timerange_mock(self, start_epoch_timestamp_ms: int, end_epoch_timestamp_ms: int) -> list:
+    def get_incidents_in_timerange_mock(
+        self, start_epoch_timestamp_ms: int, end_epoch_timestamp_ms: int
+    ) -> list:
         return [
-            {"id": start_epoch_timestamp_ms, "name": "INC123", "create_date": start_epoch_timestamp_ms},
-            {"id": end_epoch_timestamp_ms - 1, "name": "INC456", "create_date": end_epoch_timestamp_ms - 1},
+            {
+                "id": start_epoch_timestamp_ms,
+                "name": "INC123",
+                "create_date": start_epoch_timestamp_ms,
+            },
+            {
+                "id": end_epoch_timestamp_ms - 1,
+                "name": "INC456",
+                "create_date": end_epoch_timestamp_ms - 1,
+            },
         ]
 
-    def get_incidents_in_timerange(self, start_epoch_timestamp_ms: int, end_epoch_timestamp_ms: int) -> list:
+    def get_incidents_in_timerange(
+        self, start_epoch_timestamp_ms: int, end_epoch_timestamp_ms: int
+    ) -> list:
         """
         Get all incidents in a given time range for create_date.
         start_epoch_timestamp_ms is inclusive.
         end_epoch_timestamp_ms is exclusive.
         """
-        start_time = {"field_name": "create_date", "method": "gte", "value": start_epoch_timestamp_ms}
+        start_time = {
+            "field_name": "create_date",
+            "method": "gte",
+            "value": start_epoch_timestamp_ms,
+        }
         end_time = {"field_name": "create_date", "method": "lt", "value": end_epoch_timestamp_ms}
         filters = [{"conditions": [start_time, end_time]}]
         sorts = [{"field_name": "create_date", "type": "asc"}]
 
-        resp = self.simple_client.post("/incidents/query", params={"return_level": "normal"}, payload={"filters": filters, "sorts": sorts})
+        resp = self.simple_client.post(
+            "/incidents/query",
+            params={"return_level": "normal"},
+            payload={"filters": filters, "sorts": sorts},
+        )
         return [self.format_incident(inc) for inc in resp]

@@ -30,7 +30,9 @@ def test_get_artifact_encodes_identifiers():
 
     client.get_artifact("../tasks/7", "1/../../users")
 
-    client._simple_client.get.assert_called_once_with("/incidents/..%2Ftasks%2F7/artifacts/1%2F..%2F..%2Fusers")
+    client._simple_client.get.assert_called_once_with(
+        "/incidents/..%2Ftasks%2F7/artifacts/1%2F..%2F..%2Fusers"
+    )
 
 
 @pytest.fixture
@@ -100,7 +102,9 @@ def test_get_artifact(client_from_env):
 
 def test_create_incident(client_from_env):
     # API key we have seems to have only read-only access
-    resp = client_from_env.create_incident({"name": "Test", "description": "Test", "discovered_date": "2021-01-01T00:00:00.000Z"})
+    resp = client_from_env.create_incident(
+        {"name": "Test", "description": "Test", "discovered_date": "2021-01-01T00:00:00.000Z"}
+    )
     assert resp
 
 
@@ -121,7 +125,9 @@ def test_get_incidents_in_timerange_with_paging(client_from_env):
     end_of_2023_epoch_ms = 1704067199000
     milliseconds_in_a_month = 30.44 * 24 * 60 * 60 * 1000
     interval_ms = milliseconds_in_a_month * 3
-    resp = client_from_env.get_incidents_in_timerange_with_paging(start_of_2023_epoch_ms, end_of_2023_epoch_ms, interval_ms)
+    resp = client_from_env.get_incidents_in_timerange_with_paging(
+        start_of_2023_epoch_ms, end_of_2023_epoch_ms, interval_ms
+    )
     for incident in resp:
         # artifacts = client_from_env.list_artifcats_for_incident(incident["id"])
         assert incident is not None
