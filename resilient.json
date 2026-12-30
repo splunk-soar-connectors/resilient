@@ -15,8 +15,8 @@
         }
     ],
     "license": "Copyright (c) 2022-2026 Splunk Inc.",
-    "app_version": "2.0.2",
-    "utctime_updated": "2026-07-20T18:26:34.592111Z",
+    "app_version": "2.1.0",
+    "utctime_updated": "2026-12-30T05:45:55.686318Z",
     "package_name": "phantom_resilient",
     "main_module": "resilient_connector.py",
     "min_phantom_version": "6.1.1",
