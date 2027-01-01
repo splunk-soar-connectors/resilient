@@ -307,7 +307,7 @@ class ResilientConnector(BaseConnector):
             else:
                 try:
                     type = int(type)
-                except:
+                except BaseException:
                     raise ValueError(
                         f"{action_id} failed. Type is not recognized or not an integer"
                     )
