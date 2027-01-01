@@ -129,7 +129,6 @@ def test_get_incidents_in_timerange_with_paging(client_from_env):
         start_of_2023_epoch_ms, end_of_2023_epoch_ms, interval_ms
     )
     for incident in resp:
-        # artifacts = client_from_env.list_artifcats_for_incident(incident["id"])
         assert incident is not None
 
 
@@ -143,5 +142,5 @@ def test_get_incidents_in_timerange(client_from_env):
     assert incident_projection == [
         (2097, "INC03333777 SIEM Authentication", 1699987155195),
         (2098, "INC03375277 SIEM Malware", 1701116186360),
-        # (2099, 'INC03375294 SIEM Authentication', 1701116835271),
+        # The example result has incident ID 2099, title INC03375294 SIEM Authentication, and timestamp 1701116835271.
     ]

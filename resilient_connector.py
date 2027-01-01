@@ -1,4 +1,4 @@
-# File: resilient_connector.py
+# This source file is resilient_connector.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #
@@ -17,7 +17,6 @@ import calendar
 import datetime
 
 # Usage of the consts file is recommended
-# from resilient_consts import *
 import json
 import math
 import sys
@@ -292,10 +291,6 @@ class ResilientConnector(BaseConnector):
             description = getsv(param, "description")
             if len(description) > 0:
                 payload["description"] = description
-                # addifkey(param, 'incident_description', payload, 'description')
-                # payload['description'] = dict()
-                # payload['description']['format'] = "text"
-                # payload['description']['content'] = getsv(param, 'description')
         if "type" not in payload:
             type = getsv(param, "type").lower()
             if type == "url":
@@ -873,9 +868,6 @@ class ResilientConnector(BaseConnector):
 
 
 if __name__ == "__main__":
-    # import pudb
-    # pudb.set_trace()
-
     if len(sys.argv) < 2:
         print("No test json specified as input")
         sys.exit(0)
