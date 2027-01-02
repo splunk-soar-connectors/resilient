@@ -1,2 +1,6 @@
-cachetools==5.3.2
-resilient==51.0.0.0.430
+-c wheel-constraints.txt
+
+cachetools==5.3.2; python_version == "3.9"
+cachetools==7.0.6; python_version == "3.13"
+resilient==51.0.0.0.430; python_version == "3.9"
+resilient==51.0.9.2; python_version == "3.13"

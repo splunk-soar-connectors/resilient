@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 2.1.0 <br>
 Product Vendor: IBM <br>
 Product Name: resilient <br>
-Minimum Product Version: 6.1.1
+Minimum Product Version: 7.0.0
 
 Resilient Ticket System
 
@@ -2073,7 +2073,7 @@ ______________________________________________________________________
 
 Auto-generated Splunk SOAR Connector documentation.
 
-Copyright 2026 Splunk Inc.
+Copyright 2027 Splunk Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
