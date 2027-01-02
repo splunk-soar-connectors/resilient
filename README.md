@@ -1,7 +1,7 @@
 # Resilient
 
 Publisher: Splunk Community <br>
-Connector Version: 2.1.0 <br>
+Connector Version: 2.2.0 <br>
 Product Vendor: IBM <br>
 Product Name: resilient <br>
 Minimum Product Version: 7.0.0
